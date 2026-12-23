@@ -1,0 +1,3 @@
+{ "expo": { "name": "VocaLoop", "slug": "vocaloop", "version": "1.0.0", "scheme": "vocaloop", "orientation": "portrait", "userInterfaceStyle": "dark", "backgroundColor": "#131F24",
+  "android": { "package": "com.emerson.vocaloop" }, "ios": { "bundleIdentifier": "com.emerson.vocaloop" },
+  "plugins": ["expo-router", "expo-font", "expo-speech-recognition"] } }
