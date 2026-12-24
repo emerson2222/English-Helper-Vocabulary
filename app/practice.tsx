@@ -50,11 +50,11 @@ export default function PracticeScreen() {
           <View style={s.badge}><Icon name="badge" /><Text style={s.count}>{p.total - p.index}</Text></View>
         </View>
         <View style={s.headingRow}>
-          <Text style={s.heading}>{p.mode === 'speak' ? 'Say' : 'Type'} this in French</Text>
-          <Text style={s.pill}>{p.mode === 'speak' ? 'SPEAK' : 'TYPE'}</Text>
+          <Text style={s.heading}>{p.mode === 'speak' ? 'Say this in French' : p.mode === 'type' ? 'Type this in French' : 'What did you hear?'}</Text>
+          <Text style={s.pill}>{p.mode.toUpperCase()}</Text>
         </View>
-        {p.item && <CardStack id={p.index} word={p.item.en} remaining={p.total - p.index} border={border} />}
-        {p.item && (p.result ? <Feedback result={p.result} item={p.item} onContinue={p.next} /> : <Controls p={p} />)}
+        {p.item && <CardStack id={p.index} word={p.mode === 'listen' && !p.result ? '🔊' : p.item.en} remaining={p.total - p.index} border={border} />}
+        {p.item && (p.result ? <Feedback result={p.result} item={p.item} given={p.given} listening={p.mode === 'listen'} onContinue={p.next} /> : <Controls p={p} />)}
       </KeyboardAvoidingView></Animated.View>
     </Screen>
   );

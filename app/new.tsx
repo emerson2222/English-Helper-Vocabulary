@@ -5,7 +5,8 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInpu
 import Svg, { Path } from 'react-native-svg';
 import { ExplainPanel } from '../src/components/ExplainPanel';
 import { Button, IconButton, Screen } from '../src/components/ui';
-import { add } from '../src/data/store';
+import { sameWord } from '../src/practice/logic';
+import { add, load } from '../src/data/store';
 import { suggest } from '../src/services/ai';
 import { c, f } from '../src/theme';
 
@@ -28,6 +29,9 @@ export default function NewVoca() {
   const [hint, setHint] = useState('');
   const [explain, setExplain] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<string[]>([]);
+  useEffect(() => { load().then((l) => setSaved(l.map((w) => w.fr))); }, []);
+  const duplicate = !!fr.trim() && saved.some((w) => sameWord(w, fr));
   const edited = useRef({ en: false, rw: false });
 
   const changeFrench = (value: string) => {
@@ -88,7 +92,7 @@ export default function NewVoca() {
           </View>
           <Field label="ENGLISH" placeholder="e.g. Croissant" value={en} onChangeText={(v) => { edited.current.en = v !== ''; setEn(v); setError(''); }} />
           <Field label="KINYARWANDA (OPTIONAL)" placeholder="Meaning, context, or example..." value={rw} onChangeText={(v) => { edited.current.rw = v !== ''; setRw(v); }} multiline />
-          <Text style={[s.error, !error && { color: c.text2 }]}>{error || hint}</Text>
+          <Text style={[s.error, !error && { color: c.text2 }]}>{error || (duplicate ? 'You already saved this word.' : hint)}</Text>
           <View style={{ flex: 1 }} />
           <View style={{ paddingBottom: 6 }}><Button title="Save" onPress={save} /></View>
         </ScrollView>

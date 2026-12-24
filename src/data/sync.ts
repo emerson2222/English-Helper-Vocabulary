@@ -9,7 +9,7 @@ export const supabase = url && key && !key.startsWith('sb_secret_')
   : null;
 
 const tables = [
-  { local: 'words', remote: 'vocaloop_words', cols: ['id', 'en', 'fr', 'rw', 'created_at'] },
+  { local: 'words', remote: 'vocaloop_words', cols: ['id', 'en', 'fr', 'rw', 'created_at', 'updated_at', 'deleted'] },
   { local: 'attempts', remote: 'vocaloop_attempts', cols: ['id', 'word_id', 'outcome', 'created_at'] },
 ];
 
@@ -25,9 +25,11 @@ async function run(): Promise<string> {
     for (;;) {
       const rows = db.getAllSync<Record<string, any>>(`SELECT ${t.cols} FROM ${t.local} WHERE synced = 0 LIMIT 200`);
       if (!rows.length) break;
-      const { error } = await supabase.from(t.remote).upsert(rows.map((r) => ({ ...r, owner_id: uid })), { onConflict: 'owner_id,id', ignoreDuplicates: true });
+      const { error } = await supabase.from(t.remote).upsert(rows.map((r) => ({ ...r, owner_id: uid, ...(t.local === 'words' && { deleted: !!r.deleted }) })), { onConflict: 'owner_id,id', ignoreDuplicates: t.local === 'attempts' });
       if (error) throw error;
-      db.withTransactionSync(() => rows.forEach((r) => db.runSync(`UPDATE ${t.local} SET synced = 1 WHERE id = ?`, r.id)));
+      db.withTransactionSync(() => rows.forEach((r) => t.local === 'words'
+        ? db.runSync('UPDATE words SET synced = 1 WHERE id = ? AND updated_at = ?', r.id, r.updated_at)
+        : db.runSync('UPDATE attempts SET synced = 1 WHERE id = ?', r.id)));
     }
   }
   // Pull rows newer than the last sync, with a 5 minute overlap.
@@ -38,7 +40,7 @@ async function run(): Promise<string> {
       const { data, error } = await supabase.from(t.remote).select('*').gt('synced_at', since).order('synced_at').order('id').range(from, from + 499);
       if (error) throw error;
       db.withTransactionSync(() => data.forEach((r: any) => {
-        if (t.local === 'words') insertWord({ ...r, createdAt: r.created_at }, 1);
+        if (t.local === 'words') insertWord({ ...r, createdAt: r.created_at, updatedAt: r.updated_at }, 1);
         else db.runSync('INSERT OR IGNORE INTO attempts VALUES(?,?,?,?,1)', r.id, r.word_id, r.outcome, r.created_at);
         newest = Math.max(newest, Date.parse(r.synced_at));
       }));

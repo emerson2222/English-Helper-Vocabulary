@@ -5,7 +5,7 @@ let mod: any = null;
 try { mod = require('expo-speech-recognition').ExpoSpeechRecognitionModule; } catch {}
 
 export const canListen = () => !!mod?.isRecognitionAvailable();
-export const speak = (text: string) => { Speech.stop(); Speech.speak(text, { language: 'fr-FR', rate: 0.92 }); };
+export const speak = (text: string, rate = 0.92) => { Speech.stop(); Speech.speak(text, { language: 'fr-FR', rate }); };
 let subs: { remove(): void }[] = [];
 export function stopListening() { subs.forEach((s) => s.remove()); subs = []; mod?.abort(); }
 

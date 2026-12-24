@@ -14,7 +14,7 @@ function Bar({ delay }: { delay: number }) {
 
 export function Controls({ p }: { p: Practice }) {
   const replay = (size: number) => (
-    <Press3D label="Listen to French pronunciation" onPress={p.replay} face={c.app} shadow="#1E2D34" depth={6} style={[s.replay, { width: size, height: size }]}>
+    <Press3D label="Listen to French pronunciation" onPress={p.replay} onLongPress={p.slow} face={c.app} shadow="#1E2D34" depth={6} style={[s.replay, { width: size, height: size }]}>
       <Icon name={size > 60 ? 'refresh' : 'refreshMd'} color={c.cyan} />
     </Press3D>
   );
@@ -28,6 +28,11 @@ export function Controls({ p }: { p: Practice }) {
             ) : <Icon name="micFill" color={c.app} />}
           </Press3D>
           {replay(74)}
+        </View>
+      ) : p.mode === 'listen' ? (
+        <View style={{ width: '100%', gap: 10 }}>
+          {p.choices.map((en) => <Button key={en} title={en} variant="secondary" onPress={() => p.choose(en)} />)}
+          <View style={{ alignSelf: 'center' }}>{replay(56)}</View>
         </View>
       ) : (
         <View style={{ width: '100%', gap: 10 }}>

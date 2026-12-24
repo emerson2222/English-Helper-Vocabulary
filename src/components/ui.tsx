@@ -15,9 +15,9 @@ export const Screen = ({ children, style }: { children: ReactNode; style?: ViewS
   </SafeAreaView>
 );
 
-type PressProps = { onPress: () => void; label?: string; face: string; shadow: string; depth?: number; style?: StyleProp<ViewStyle>; disabled?: boolean; children: ReactNode };
-export const Press3D = ({ onPress, label, face, shadow, depth = 5, style, disabled, children }: PressProps) => (
-  <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} style={{ opacity: disabled ? 0.45 : 1 }}>
+type PressProps = { onPress: () => void; onLongPress?: () => void; label?: string; face: string; shadow: string; depth?: number; style?: StyleProp<ViewStyle>; disabled?: boolean; children: ReactNode };
+export const Press3D = ({ onPress, onLongPress, label, face, shadow, depth = 5, style, disabled, children }: PressProps) => (
+  <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onLongPress={onLongPress} disabled={disabled} style={{ opacity: disabled ? 0.45 : 1 }}>
     {({ pressed }) => (
       <View style={[s.face, style, { backgroundColor: face, boxShadow: `0px ${pressed ? 1 : depth}px 0px ${shadow}`, transform: [{ translateY: pressed ? depth - 1 : 0 }] }]}>{children}</View>
     )}

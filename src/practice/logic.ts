@@ -1,9 +1,11 @@
 import type { Stats } from '../data/store';
 
+const DAY = 86400000;
+// Known words return after 1, 3, 7, then 14 days; missed words return sooner.
 export function weight(w: Stats, now = Date.now()) {
-  if (!w.seen || now - w.createdAt < 2 * 86400000) return 6;
-  if (w.last !== 'correct' || w.incorrect + w.revealed > w.correct) return 3 + Math.min(w.incorrect + w.revealed, 3) / 2;
-  return 1 + Math.min((now - w.lastSeenAt) / (7 * 86400000), 1);
+  if (!w.seen) return 6;
+  if (w.last !== 'correct') return 5;
+  return now - w.lastSeenAt >= [1, 3, 7, 14][Math.min(w.streak, 4) - 1] * DAY ? 3 : 0.3;
 }
 
 /** Weighted sample without replacement; differs from the previous round when possible. */
@@ -20,9 +22,21 @@ export function buildQueue(library: Stats[], previous: string[] = [], size = 10,
 
 const normalize = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/[.,!?;:"()\-]/g, '').replace(/\s+/g, ' ').trim();
 
-export function isMatch(answer: string, expected: string) {
-  const a = normalize(answer), e = normalize(expected);
-  if (!a || !e) return false;
-  const bare = e.replace(/^(le|la|l|les|un|une|des)\s+/, '');
-  return a === e || (bare.length > 1 && a === bare);
+const stripArticle = (t: string) => t.replace(/^(le|la|l|les|un|une|des)\s+/, '');
+function oneEdit(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const skipA = a.length >= b.length ? 1 : 0, skipB = b.length >= a.length ? 1 : 0;
+  return a.slice(i + skipA) === b.slice(i + skipB);
 }
+
+export type Verdict = 'correct' | 'almost' | 'incorrect';
+export function judge(answer: string, expected: string): Verdict {
+  const a = normalize(answer), e = normalize(expected);
+  if (!a || !e) return 'incorrect';
+  if (a === e) return 'correct';
+  const x = stripArticle(a), y = stripArticle(e);
+  return x === y || (y.length >= 4 && oneEdit(x, y)) ? 'almost' : 'incorrect';
+}
+export const sameWord = (a: string, b: string) => normalize(a) === normalize(b);
