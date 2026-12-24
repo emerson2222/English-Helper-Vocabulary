@@ -1,8 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
-import { KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated as Native, KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { ExplainPanel } from '../src/components/ExplainPanel';
 import { CardStack } from '../src/components/CardStack';
 import { Controls } from '../src/components/Controls';
 import { Feedback } from '../src/components/Feedback';
@@ -16,12 +17,16 @@ export default function PracticeScreen() {
   useEffect(() => { progress.value = withTiming(p.total ? p.index / p.total : 0, { duration: 380 }); }, [p.index, p.total]);
   const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
 
-  const shake = useSharedValue(0);
-  const reduced = useReducedMotion();
+  const shake = useRef(new Native.Value(0)).current;
+  const [explain, setExplain] = useState(false);
   useEffect(() => {
-    if (p.result === 'incorrect' && !reduced) shake.value = withSequence(...[-10, 9, -7, 5, -3, 0].map((x) => withTiming(x, { duration: 50 })));
+    if (!p.result || !p.jolt) return;
+    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
+      if (!reduced) Native.sequence([-16, 14, -11, 8, -4, 0].map((x) => Native.timing(shake, { toValue: x, duration: 55, useNativeDriver: true }))).start();
+    });
   }, [p.result]);
-  const quake = useAnimatedStyle(() => ({ flex: 1, transform: [{ translateX: shake.value }] }));
+  // Opening the explanation shows the French word, so it counts as revealing the answer.
+  const openExplain = () => { if (!p.result) p.peek(); setExplain(true); };
 
   if (p.complete) return (
     <Screen style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -36,7 +41,7 @@ export default function PracticeScreen() {
   const border = p.result === 'correct' ? c.green : p.result === 'incorrect' ? c.red : c.border;
   return (
     <Screen style={{ paddingBottom: 24 }}>
-      <Animated.View style={quake}><KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <Native.View style={{ flex: 1, transform: [{ translateX: shake }] }}><KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={s.header}>
           <IconButton icon="close" label="Close practice" onPress={() => router.back()} />
           <View style={s.track}>
@@ -53,9 +58,10 @@ export default function PracticeScreen() {
           <Text style={s.heading}>{p.mode === 'speak' ? 'Say this in French' : p.mode === 'type' ? 'Type this in French' : 'What did you hear?'}</Text>
           <Text style={s.pill}>{p.mode.toUpperCase()}</Text>
         </View>
-        {p.item && <CardStack id={p.index} word={p.mode === 'listen' && !p.result ? '🔊' : p.item.en} remaining={p.total - p.index} border={border} />}
+        {p.item && <CardStack id={p.index} word={p.mode === 'listen' && !p.result ? '🔊' : p.item.en} remaining={p.total - p.index} border={border} onExplain={openExplain} />}
         {p.item && (p.result ? <Feedback result={p.result} item={p.item} given={p.given} listening={p.mode === 'listen'} onContinue={p.next} /> : <Controls p={p} />)}
-      </KeyboardAvoidingView></Animated.View>
+      </KeyboardAvoidingView></Native.View>
+      {explain && p.item && <ExplainPanel french={p.item.fr} english={p.item.en} onClose={() => setExplain(false)} />}
     </Screen>
   );
 }

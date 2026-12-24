@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { AiButton } from '../src/components/AiButton';
 import { ExplainPanel } from '../src/components/ExplainPanel';
 import { Button, IconButton, Screen } from '../src/components/ui';
 import { sameWord } from '../src/practice/logic';
@@ -82,12 +82,7 @@ export default function NewVoca() {
             <Field label="FRENCH" placeholder="e.g. Le croissant" value={fr} onChangeText={changeFrench} autoFocus />
             <View style={s.tools}>
               <Pressable accessibilityLabel="Speak French" onPress={speak} hitSlop={6}><Text style={s.speak}>🔊 Speak</Text></Pressable>
-              <Pressable accessibilityLabel="Explain with AI" onPress={() => setExplain(true)} hitSlop={8}>
-                <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={c.cyan} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <Path d="M7 21v-4H5v-4H3l2-4a7 7 0 1 1 11 7v5" />
-                  <Path d="M12 6l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" />
-                </Svg>
-              </Pressable>
+              <AiButton onPress={() => setExplain(true)} />
             </View>
           </View>
           <Field label="ENGLISH" placeholder="e.g. Croissant" value={en} onChangeText={(v) => { edited.current.en = v !== ''; setEn(v); setError(''); }} />

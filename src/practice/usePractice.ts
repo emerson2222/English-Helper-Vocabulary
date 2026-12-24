@@ -15,6 +15,7 @@ export function usePractice() {
   const [listening, setListening] = useState(false);
   const [note, setNote] = useState('');
   const done = useRef(false);
+  const [jolt, setJolt] = useState(false);
   const item = queue[index];
   const supported = canListen();
 
@@ -33,7 +34,7 @@ export function usePractice() {
     return () => { stopListening(); };
   }, []);
 
-  const finish = (outcome: Verdict | 'revealed') => {
+  const finish = (outcome: Verdict | 'revealed', quiet = false) => {
     if (!item || done.current) return;
     done.current = true;
     stopListening();
@@ -41,7 +42,9 @@ export function usePractice() {
     setNote('');
     setResult(outcome);
     record(item.id, outcome === 'almost' ? 'revealed' : outcome);
-    if (outcome !== 'revealed') feedbackFx(outcome === 'incorrect' ? 'incorrect' : 'correct');
+    if (outcome !== 'revealed') // Every answer that is not correct shakes and vibrates, in all modes.
+    setJolt(!quiet && outcome !== 'correct');
+    if (!quiet) feedbackFx(outcome);
   };
   const grade = (tries: string[]) => {
     const all = tries.map((t) => judge(t, item.fr));
@@ -62,7 +65,8 @@ export function usePractice() {
     complete: queue.length > 0 && index >= queue.length,
     restart: () => start(queue.map((w) => w.id)),
     toggleMode: () => { stopListening(); setListening(false); setNote(''); setMode((m) => (m === 'speak' ? 'type' : m === 'type' ? 'listen' : 'speak')); },
-    given, choices,
+    given, choices, jolt,
+    peek: () => { if (item) finish('revealed', true); },
     choose: (en: string) => { setGiven(en); finish(en === item?.en ? 'correct' : 'incorrect'); },
     slow: () => item && speak(item.fr, 0.5),
     mic: () => {

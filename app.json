@@ -10,8 +10,13 @@
     "android": {
       "package": "com.emerson.vocaloop",
       "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ]
+        "android.permission.RECORD_AUDIO",
+        "android.permission.VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#131F24"
+      }
     },
     "ios": {
       "bundleIdentifier": "com.emerson.vocaloop",
@@ -52,6 +57,7 @@
         "projectId": "ff60b4fc-411f-4949-90df-9a4f932a818a"
       }
     },
-    "owner": "emerson2222s-team"
+    "owner": "emerson2222s-team",
+    "icon": "./assets/icon.png"
   }
 }
