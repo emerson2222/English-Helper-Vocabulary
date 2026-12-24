@@ -23,7 +23,22 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-speech-recognition"
+      "expo-speech-recognition",
+      "expo-sqlite",
+      "expo-audio",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": [
+              "arm64-v8a"
+            ],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "useLegacyPackaging": true
+          }
+        }
+      ]
     ],
     "extra": {
       "router": {

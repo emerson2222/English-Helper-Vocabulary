@@ -1,20 +1,20 @@
-import type { Voca } from '../data/store';
+import type { Stats } from '../data/store';
 
-export function buildQueue(library: Voca[], count = 6): Voca[] {
-  const total = Math.min(count, library.length * 2);
-  const queue: Voca[] = [];
-  const now = Date.now();
-  for (let i = 0; i < total; i++) {
-    const pool = library.length > 1 ? library.filter((v) => v.id !== queue[i - 1]?.id) : library;
-    const weights = pool.map((v) => {
-      const novelty = v.seenCount === 0 ? 4 : 1 / (1 + v.seenCount * 0.45);
-      const recency = now - v.createdAt < 86400000 ? 1.8 : 1;
-      return Math.max(0.25, novelty * recency * (1 + v.missedCount * 1.75));
-    });
-    let t = Math.random() * weights.reduce((a, b) => a + b, 0);
-    const index = weights.findIndex((w) => (t -= w) <= 0);
-    queue.push(pool[index < 0 ? pool.length - 1 : index]);
-  }
+export function weight(w: Stats, now = Date.now()) {
+  if (!w.seen || now - w.createdAt < 2 * 86400000) return 6;
+  if (w.last !== 'correct' || w.incorrect + w.revealed > w.correct) return 3 + Math.min(w.incorrect + w.revealed, 3) / 2;
+  return 1 + Math.min((now - w.lastSeenAt) / (7 * 86400000), 1);
+}
+
+/** Weighted sample without replacement; differs from the previous round when possible. */
+export function buildQueue(library: Stats[], previous: string[] = [], size = 10, random = Math.random): Stats[] {
+  const queue = library
+    .map((w) => ({ w, k: Math.pow(random(), 1 / weight(w)) }))
+    .sort((a, b) => b.k - a.k)
+    .slice(0, size)
+    .map((x) => x.w);
+  if (queue.length > 1 && queue.map((w) => w.id).join() === previous.join()) queue.push(queue.shift()!);
+  if (queue.length > 1 && queue[0].id === previous[previous.length - 1]) queue.push(queue.shift()!);
   return queue;
 }
 

@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { CardStack } from '../src/components/CardStack';
 import { Controls } from '../src/components/Controls';
 import { Feedback } from '../src/components/Feedback';
@@ -16,19 +16,27 @@ export default function PracticeScreen() {
   useEffect(() => { progress.value = withTiming(p.total ? p.index / p.total : 0, { duration: 380 }); }, [p.index, p.total]);
   const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
 
+  const shake = useSharedValue(0);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (p.result === 'incorrect' && !reduced) shake.value = withSequence(...[-10, 9, -7, 5, -3, 0].map((x) => withTiming(x, { duration: 50 })));
+  }, [p.result]);
+  const quake = useAnimatedStyle(() => ({ flex: 1, transform: [{ translateX: shake.value }] }));
+
   if (p.complete) return (
     <Screen style={{ alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="done" />
       <Text style={[s.heading, { fontSize: 30, marginTop: 20 }]}>Session Complete!</Text>
       <Text style={s.sub}>All cards practiced</Text>
-      <View style={{ alignSelf: 'stretch' }}><Button title="Done" onPress={() => router.back()} /></View>
+      <View style={{ alignSelf: 'stretch' }}><Button title="Replay" onPress={p.restart} />
+        <View style={{ marginTop: 16 }}><Button title="Done" variant="secondary" onPress={() => router.back()} /></View></View>
     </Screen>
   );
 
   const border = p.result === 'correct' ? c.green : p.result === 'incorrect' ? c.red : c.border;
   return (
     <Screen style={{ paddingBottom: 24 }}>
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <Animated.View style={quake}><KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={s.header}>
           <IconButton icon="close" label="Close practice" onPress={() => router.back()} />
           <View style={s.track}>
@@ -47,7 +55,7 @@ export default function PracticeScreen() {
         </View>
         {p.item && <CardStack id={p.index} word={p.item.en} remaining={p.total - p.index} border={border} />}
         {p.item && (p.result ? <Feedback result={p.result} item={p.item} onContinue={p.next} /> : <Controls p={p} />)}
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingView></Animated.View>
     </Screen>
   );
 }
