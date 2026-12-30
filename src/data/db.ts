@@ -4,6 +4,7 @@ export const db = SQLite.openDatabaseSync('vocaloop.db');
 db.execSync(`PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS words(id TEXT PRIMARY KEY, en TEXT NOT NULL, fr TEXT NOT NULL, rw TEXT NOT NULL, created_at INTEGER NOT NULL, synced INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY, word_id TEXT NOT NULL, outcome TEXT NOT NULL, created_at INTEGER NOT NULL, synced INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS verbs(id TEXT PRIMARY KEY, infinitive TEXT NOT NULL, tenses TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, synced INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
 
 const cols = db.getAllSync<{ name: string }>('PRAGMA table_info(words)').map((x) => x.name);

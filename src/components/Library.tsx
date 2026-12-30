@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, Modal, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { load, remove, update, Stats } from '../data/store';
 import { fuzzyScore } from '../practice/logic';
 import { c, f } from '../theme';
 import { Button } from './ui';
+import { KeyboardSpace } from './KeyboardSpace';
 
 const hasWord = (w: Stats, query: string) => `${w.fr} ${w.en} ${w.rw}`.toLowerCase().split(/[^\p{L}]+/u).includes(query.trim().toLowerCase());
 
@@ -35,21 +36,21 @@ export function Library({ onClose }: { onClose: () => void }) {
   ]);
   return (
     <Modal transparent animationType="fade" onRequestClose={edit ? () => setEdit(null) : onClose}>
-      <View style={s.backdrop}>
+      <KeyboardSpace><View style={s.backdrop}>
         <View style={s.box}>
           {edit ? (
-            <>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
               {(['fr', 'en', 'rw'] as const).map((k) => (
                 <TextInput key={k} style={s.input} value={edit[k]} multiline={k === 'rw'} onChangeText={(v) => setEdit({ ...edit, [k]: v })} />
               ))}
               <Button title="Save" onPress={save} />
               <Button title="Delete" variant="error" onPress={confirm} />
               <Button title="Back" variant="secondary" onPress={() => setEdit(null)} />
-            </>
+            </ScrollView>
           ) : (
             <>
               <TextInput style={s.input} value={query} onChangeText={setQuery} placeholder="🔍 Search any language..." placeholderTextColor={c.muted} autoCorrect={false} />
-              <FlatList keyboardShouldPersistTaps="handled" data={shown}
+              <FlatList style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" data={shown}
                 ListEmptyComponent={<Text style={s.en}>No matching word.</Text>} keyExtractor={(w) => w.id} renderItem={({ item }) => (
                 <Pressable onPress={() => setEdit(item)} style={s.row}>
                   <Text style={s.fr}>{item.fr}</Text>
@@ -61,7 +62,7 @@ export function Library({ onClose }: { onClose: () => void }) {
             </>
           )}
         </View>
-      </View>
+      </View></KeyboardSpace>
     </Modal>
   );
 }

@@ -1,7 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated as Native, KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated as Native, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardSpace } from '../src/components/KeyboardSpace';
+import { ScrollView } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { ExplainPanel } from '../src/components/ExplainPanel';
 import { CardStack } from '../src/components/CardStack';
@@ -41,7 +43,7 @@ export default function PracticeScreen() {
   const border = p.result === 'correct' ? c.green : p.result === 'incorrect' ? c.red : c.border;
   return (
     <Screen style={{ paddingBottom: 24 }}>
-      <Native.View style={{ flex: 1, transform: [{ translateX: shake }] }}><KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <Native.View style={{ flex: 1, transform: [{ translateX: shake }] }}><KeyboardSpace>
         <View style={s.header}>
           <IconButton icon="close" label="Close practice" onPress={() => router.back()} />
           <View style={s.track}>
@@ -54,13 +56,15 @@ export default function PracticeScreen() {
           <Pressable accessibilityLabel="Switch practice mode" onPress={p.toggleMode} style={s.switch}><Icon name="refreshSm" color={c.cyan} /></Pressable>
           <View style={s.badge}><Icon name="badge" /><Text style={s.count}>{p.total - p.index}</Text></View>
         </View>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
         <View style={s.headingRow}>
           <Text style={s.heading}>{p.mode === 'speak' ? 'Say this in French' : p.mode === 'type' ? 'Type this in French' : 'What did you hear?'}</Text>
           <Text style={s.pill}>{p.mode.toUpperCase()}</Text>
         </View>
         {p.item && <CardStack id={p.index} word={p.mode === 'listen' && !p.result ? '🔊' : p.item.en} remaining={p.total - p.index} border={border} onExplain={openExplain} />}
         {p.item && (p.result ? <Feedback result={p.result} item={p.item} given={p.given} listening={p.mode === 'listen'} onContinue={p.next} /> : <Controls p={p} />)}
-      </KeyboardAvoidingView></Native.View>
+      </ScrollView>
+      </KeyboardSpace></Native.View>
       {explain && p.item && <ExplainPanel french={p.item.fr} english={p.item.en} onClose={() => setExplain(false)} />}
     </Screen>
   );

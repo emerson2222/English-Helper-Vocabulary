@@ -18,7 +18,7 @@ export function CardStack({ word, id, remaining, border, onExplain }: { word: st
   );
 }
 const s = StyleSheet.create({
-  stage: { flex: 1, minHeight: 200, alignItems: 'center', justifyContent: 'center', paddingVertical: 14 },
+  stage: { flex: 1, minHeight: 170, alignItems: 'center', justifyContent: 'center', paddingVertical: 14 },
   stack: { width: 266, height: '100%', maxHeight: 278 },
   card: { ...StyleSheet.absoluteFill, borderRadius: 26, borderWidth: 2, borderColor: c.border, backgroundColor: c.card },
   front: { alignItems: 'center', justifyContent: 'center', padding: 20, boxShadow: '0px 12px 28px rgba(0,0,0,0.28)' },

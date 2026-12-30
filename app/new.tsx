@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { KeyboardSpace } from '../src/components/KeyboardSpace';
 import { AiButton } from '../src/components/AiButton';
 import { ExplainPanel } from '../src/components/ExplainPanel';
 import { Button, IconButton, Screen } from '../src/components/ui';
@@ -76,7 +77,7 @@ export default function NewVoca() {
         <Text style={s.title}>New Voca</Text>
         <View style={{ width: 38 }} />
       </View>
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <KeyboardSpace>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, gap: 18 }}>
           <View>
             <Field label="FRENCH" placeholder="e.g. Le croissant" value={fr} onChangeText={changeFrench} autoFocus />
@@ -91,7 +92,7 @@ export default function NewVoca() {
           <View style={{ flex: 1 }} />
           <View style={{ paddingBottom: 6 }}><Button title="Save" onPress={save} /></View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardSpace>
       {explain && <ExplainPanel french={fr} english={en} onClose={() => setExplain(false)} />}
     </Screen>
   );

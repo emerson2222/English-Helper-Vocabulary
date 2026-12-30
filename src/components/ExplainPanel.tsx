@@ -1,6 +1,7 @@
 import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardSpace } from './KeyboardSpace';
 import { getMeta, setMeta } from '../data/db';
 import { ask, Message, suggest } from '../services/ai';
 import { c, f } from '../theme';
@@ -54,7 +55,7 @@ export function ExplainPanel({ french, english, onClose }: { french: string; eng
 
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <KeyboardSpace>
       <Pressable style={s.backdrop} onPress={onClose}>
         <Pressable style={s.panel}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -73,7 +74,7 @@ export function ExplainPanel({ french, english, onClose }: { french: string; eng
           </View>
         </Pressable>
       </Pressable>
-      </KeyboardAvoidingView>
+      </KeyboardSpace>
     </Modal>
   );
 }

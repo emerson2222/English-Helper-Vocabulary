@@ -11,6 +11,7 @@ export const supabase = url && key && !key.startsWith('sb_secret_')
 const tables = [
   { local: 'words', remote: 'vocaloop_words', cols: ['id', 'en', 'fr', 'rw', 'created_at', 'updated_at', 'deleted'] },
   { local: 'attempts', remote: 'vocaloop_attempts', cols: ['id', 'word_id', 'outcome', 'created_at'] },
+  { local: 'verbs', remote: 'vocaloop_verbs', cols: ['id', 'infinitive', 'tenses', 'created_at', 'updated_at', 'deleted'] },
 ];
 
 async function run(): Promise<string> {
@@ -25,10 +26,10 @@ async function run(): Promise<string> {
     for (;;) {
       const rows = db.getAllSync<Record<string, any>>(`SELECT ${t.cols} FROM ${t.local} WHERE synced = 0 LIMIT 200`);
       if (!rows.length) break;
-      const { error } = await supabase.from(t.remote).upsert(rows.map((r) => ({ ...r, owner_id: uid, ...(t.local === 'words' && { deleted: !!r.deleted }) })), { onConflict: 'owner_id,id', ignoreDuplicates: t.local === 'attempts' });
+      const { error } = await supabase.from(t.remote).upsert(rows.map((r) => ({ ...r, owner_id: uid, ...(t.local !== 'attempts' && { deleted: !!r.deleted }), ...(t.local === 'verbs' && { tenses: JSON.parse(r.tenses) }) })), { onConflict: 'owner_id,id', ignoreDuplicates: t.local === 'attempts' });
       if (error) throw error;
-      db.withTransactionSync(() => rows.forEach((r) => t.local === 'words'
-        ? db.runSync('UPDATE words SET synced = 1 WHERE id = ? AND updated_at = ?', r.id, r.updated_at)
+      db.withTransactionSync(() => rows.forEach((r) => t.local !== 'attempts'
+        ? db.runSync(`UPDATE ${t.local} SET synced = 1 WHERE id = ? AND updated_at = ?`, r.id, r.updated_at)
         : db.runSync('UPDATE attempts SET synced = 1 WHERE id = ?', r.id)));
     }
   }
@@ -41,6 +42,8 @@ async function run(): Promise<string> {
       if (error) throw error;
       db.withTransactionSync(() => data.forEach((r: any) => {
         if (t.local === 'words') insertWord({ ...r, createdAt: r.created_at, updatedAt: r.updated_at }, 1);
+        else if (t.local === 'verbs') db.runSync(`INSERT INTO verbs VALUES(?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET infinitive=excluded.infinitive, tenses=excluded.tenses,
+          updated_at=excluded.updated_at, deleted=excluded.deleted, synced=1 WHERE excluded.updated_at > verbs.updated_at`, r.id, r.infinitive, JSON.stringify(r.tenses), r.created_at, r.updated_at, r.deleted ? 1 : 0);
         else db.runSync('INSERT OR IGNORE INTO attempts VALUES(?,?,?,?,1)', r.id, r.word_id, r.outcome, r.created_at);
         newest = Math.max(newest, Date.parse(r.synced_at));
       }));

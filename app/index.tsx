@@ -28,6 +28,9 @@ export default function Welcome() {
         {days > 0 && <Text style={[sub, { fontSize: 13, marginTop: 6 }]}>🔥 {days} day streak</Text>}
       </Pressable>
       <View style={{ gap: 16 }}>
+        <Pressable onPress={() => router.push('/verbs')} hitSlop={10} style={{ alignSelf: 'center' }}>
+          <Text style={{ fontFamily: f.x, fontSize: 15, color: c.cyan }}>Verbs ›</Text>
+        </Pressable>
         <Button title="New Voca" icon="plus" onPress={() => router.push('/new')} />
         <Button title="Practice" icon="mic" variant="secondary" onPress={() => router.push('/practice')} />
       </View>

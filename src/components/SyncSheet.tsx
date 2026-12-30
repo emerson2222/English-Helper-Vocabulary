@@ -3,6 +3,7 @@ import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase, syncNow } from '../data/sync';
 import { c, f } from '../theme';
 import { Button } from './ui';
+import { KeyboardSpace } from './KeyboardSpace';
 
 export function SyncSheet({ onClose }: { onClose: () => void }) {
   const [email, setEmail] = useState('');
@@ -18,7 +19,7 @@ export function SyncSheet({ onClose }: { onClose: () => void }) {
   };
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <View style={s.backdrop}>
+      <KeyboardSpace><View style={s.backdrop}>
         <View style={s.box}>
           <TextInput style={s.input} placeholder="Email" placeholderTextColor={c.muted} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
           <TextInput style={s.input} placeholder="Password" placeholderTextColor={c.muted} secureTextEntry value={password} onChangeText={setPassword} />
@@ -26,7 +27,7 @@ export function SyncSheet({ onClose }: { onClose: () => void }) {
           <Button title="Sign in and sync" onPress={signIn} />
           <Button title="Close" variant="secondary" onPress={onClose} />
         </View>
-      </View>
+      </View></KeyboardSpace>
     </Modal>
   );
 }
