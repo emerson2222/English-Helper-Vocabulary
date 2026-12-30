@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { KeyboardSpace } from '../src/components/KeyboardSpace';
+import { Glyph } from '../src/components/Glyph';
 import { TensePager } from '../src/components/TensePager';
 import { Button, IconButton, Screen } from '../src/components/ui';
 import { conjugate, fill, Forms, listVerbs, newVerb, removeVerb, saveVerb, Verb } from '../src/data/verbs';
@@ -14,6 +15,7 @@ export default function Verbs() {
   const [draft, setDraft] = useState<Verb>(() => newVerb());
   const [query, setQuery] = useState('');
   const [ai, setAi] = useState<{ infinitive: string; tenses: Forms } | null>(null);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
 
@@ -70,20 +72,30 @@ export default function Verbs() {
       <View style={s.header}>
         <IconButton icon="back" label="Back to home" onPress={() => leave(() => router.back())} />
         <Text style={s.title}>Verbs</Text>
-        <View style={{ width: 38 }} />
+        <Pressable accessibilityLabel="AI Conjugation" onPress={() => { setTab('ai'); setNote(''); }} style={s.spark}><Glyph name="spark" /></Pressable>
       </View>
       <KeyboardSpace>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingBottom: 8 }}>
-          <View style={s.row}>
-            {chip('Mine', tab === 'mine', () => { setTab('mine'); setNote(''); })}
-            {chip('AI', tab === 'ai', () => { setTab('ai'); setNote(''); })}
+          <View style={s.segment}>
+            {([['mine', 'My Verbs'], ['ai', 'AI Conjugation']] as const).map(([k, label]) => (
+              <Pressable key={k} onPress={() => { setTab(k); setNote(''); }} style={[s.half, tab === k && { backgroundColor: c.cyan }]}>
+                <Text style={[s.chipText, tab === k && { color: c.app }]}>{label}</Text>
+              </Pressable>
+            ))}
           </View>
           {tab === 'mine' ? (
             <>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
-                {chip('+ New', false, () => leave(() => { setDraft(newVerb()); setNote(''); }))}
-                {verbs.map((v) => chip(v.infinitive, v.id === draft.id, () => { if (v.id !== draft.id) leave(() => { setDraft(v); setNote(''); }); }, v.id))}
-              </ScrollView>
+              <Pressable onPress={() => setOpen(!open)} style={s.select}>
+                <Text style={[s.chipText, { flex: 1 }]}>{draft.infinitive || 'Choose a verb'}</Text>
+                {verbs.some((v) => v.id === draft.id) && <Text style={s.saved}>Saved</Text>}
+                <Glyph name="down" size={18} />
+              </Pressable>
+              {open && (
+                <View style={[s.row, { flexWrap: 'wrap' }]}>
+                  {chip('+ New', false, () => leave(() => { setDraft(newVerb()); setNote(''); setOpen(false); }))}
+                  {verbs.map((v) => chip(v.infinitive, v.id === draft.id, () => { if (v.id !== draft.id) leave(() => { setDraft(v); setNote(''); setOpen(false); }); }, v.id))}
+                </View>
+              )}
               <TextInput style={s.input} value={draft.infinitive} onChangeText={(infinitive) => setDraft({ ...draft, infinitive })} placeholder="Verb, e.g. parler" placeholderTextColor={c.muted} autoCapitalize="none" />
               <TensePager key={draft.id} forms={draft.tenses} onChange={(tenses) => setDraft({ ...draft, tenses })} />
               <Text style={s.note}>{note}</Text>
@@ -113,6 +125,11 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   title: { fontFamily: f.k, fontSize: 22, color: c.text },
   row: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
+  spark: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: c.cyan, alignItems: 'center', justifyContent: 'center' },
+  segment: { flexDirection: 'row', borderRadius: 22, backgroundColor: c.card },
+  half: { flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: 22 },
+  select: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 50, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.surface },
+  saved: { fontFamily: f.x, fontSize: 12, color: c.cyan, backgroundColor: c.card, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
   chip: { paddingHorizontal: 18, paddingVertical: 8, borderRadius: 16, borderWidth: 2, borderColor: c.border, backgroundColor: c.surface },
   chipText: { fontFamily: f.x, fontSize: 14, color: c.text },
   input: { height: 50, paddingHorizontal: 16, borderRadius: 16, borderWidth: 2, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontFamily: f.b, fontSize: 17 },

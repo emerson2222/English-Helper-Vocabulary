@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Glyph } from '../src/components/Glyph';
 import { KeyboardSpace } from '../src/components/KeyboardSpace';
 import { Button, Icon, IconButton, Screen } from '../src/components/ui';
 import { load } from '../src/data/store';
@@ -93,6 +94,13 @@ export default function Talk() {
         </View>
         <ScrollView ref={scroll} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10, paddingVertical: 12 }}
           onContentSizeChange={() => tab === 'chat' && scroll.current?.scrollToEnd()}>
+          {tab === 'chat' && !turns.length && (
+            <View style={{ alignItems: 'center', gap: 10, paddingVertical: 36 }}>
+              <Glyph name="robot" size={110} />
+              <Text style={s.title}>Chat & Learn</Text>
+              <Text style={[s.sub, { textAlign: 'center' }]}>Talk with VocaLoop, get stories and learn French easily.</Text>
+            </View>
+          )}
           {tab === 'chat' ? turns.map((t, i) => t.role === 'user' ? (
             <Text key={i} selectable style={[s.bubble, s.mine, s.fr]}>{t.content}</Text>
           ) : (
@@ -130,7 +138,7 @@ export default function Talk() {
         </ScrollView>
         <Text style={s.note}>{note}</Text>
         {tab === 'story' ? <Button title={story ? 'New story' : 'Tell me a story'} onPress={tell} />
-          : !turns.length ? <Button title="Start talking" onPress={() => chat([])} />
+          : !turns.length ? <Button title="Start Chat" onPress={() => chat([])} />
           : (
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TextInput style={s.input} value={text} onChangeText={setText} onSubmitEditing={send} placeholder="Answer in French..." placeholderTextColor={c.muted} />

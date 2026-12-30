@@ -25,13 +25,13 @@ export const Press3D = ({ onPress, onLongPress, label, face, shadow, depth = 5, 
 );
 
 const variants = {
-  primary: [c.cyan, c.cyanDark, c.text], success: [c.green, c.greenDark, c.app],
-  error: [c.red, c.redDark, c.text], secondary: ['#1B2B32', '#0E181C', c.text],
+  primary: [c.cyan, c.cyanDark, c.app], success: [c.green, c.greenDark, c.app],
+  error: [c.red, c.redDark, c.text], secondary: [c.app, c.app, c.cyan],
 };
 export const Button = ({ title, onPress, variant = 'primary', icon }: { title: string; onPress: () => void; variant?: keyof typeof variants; icon?: keyof typeof icons }) => {
   const [face, shadow, text] = variants[variant];
   return (
-    <Press3D onPress={onPress} face={face} shadow={shadow} style={[s.button, variant === 'secondary' && { borderWidth: 2, borderColor: '#2E424C' }]}>
+    <Press3D onPress={onPress} face={face} shadow={shadow} style={[s.button, variant === 'secondary' && { borderWidth: 2, borderColor: c.cyan }]}>
       {icon && <Icon name={icon} color={text} />}
       <Text style={{ fontFamily: f.x, fontSize: 18, letterSpacing: 0.3, color: text }}>{title}</Text>
     </Press3D>
@@ -45,6 +45,6 @@ export const IconButton = ({ icon, onPress, label }: { icon: 'close' | 'back'; o
 const s = StyleSheet.create({
   screen: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 20, paddingBottom: 32 },
   face: { alignItems: 'center', justifyContent: 'center' },
-  button: { height: 58, borderRadius: 18, flexDirection: 'row', gap: 10 },
+  button: { height: 54, borderRadius: 27, flexDirection: 'row', gap: 10 },
   iconButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
 });

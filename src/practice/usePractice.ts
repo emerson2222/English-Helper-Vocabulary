@@ -66,6 +66,7 @@ export function usePractice() {
     restart: () => start(queue.map((w) => w.id)),
     toggleMode: () => { stopListening(); setListening(false); setNote(''); setMode((m) => (m === 'speak' ? 'type' : m === 'type' ? 'listen' : 'speak')); },
     given, choices, jolt,
+    setMode: (m: 'speak' | 'type' | 'listen') => { stopListening(); setListening(false); setNote(''); setMode(m); },
     peek: () => { if (item) finish('revealed', true); },
     choose: (en: string) => { setGiven(en); finish(en === item?.en ? 'correct' : 'incorrect'); },
     slow: () => item && speak(item.fr, 0.5),
