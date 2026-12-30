@@ -40,3 +40,16 @@ export function judge(answer: string, expected: string): Verdict {
   return x === y || (y.length >= 4 && oneEdit(x, y)) ? 'almost' : 'incorrect';
 }
 export const sameWord = (a: string, b: string) => normalize(a) === normalize(b);
+
+/** Fewest edits needed to find the query anywhere inside the text; null when too different. */
+export function fuzzyScore(query: string, text: string): number | null {
+  const q = normalize(query), t = normalize(text);
+  let row: number[] = new Array(t.length + 1).fill(0);
+  for (let i = 1; i <= q.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= t.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (q[i - 1] === t[j - 1] ? 0 : 1));
+    row = next;
+  }
+  const best = Math.min(...row);
+  return best <= (q.length < 4 ? 0 : q.length < 8 ? 1 : 2) ? best : null;
+}

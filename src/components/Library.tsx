@@ -1,14 +1,29 @@
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Modal, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { load, remove, update, Stats } from '../data/store';
+import { fuzzyScore } from '../practice/logic';
 import { c, f } from '../theme';
 import { Button } from './ui';
+
+const hasWord = (w: Stats, query: string) => `${w.fr} ${w.en} ${w.rw}`.toLowerCase().split(/[^\p{L}]+/u).includes(query.trim().toLowerCase());
 
 export function Library({ onClose }: { onClose: () => void }) {
   const [words, setWords] = useState<Stats[]>([]);
   const [edit, setEdit] = useState<Stats | null>(null);
+  const [query, setQuery] = useState('');
+  const shown = !query.trim() ? words : words
+    .map((w) => ({ w, score: Math.min(...[w.fr, w.en, w.rw].map((t) => fuzzyScore(query, t) ?? 99)) - (hasWord(w, query) ? 0.5 : 0) }))
+    .filter((x) => x.score < 99)
+    .sort((a, b) => a.score - b.score)
+    .map((x) => x.w);
   const reload = () => load().then(setWords);
   useEffect(() => { reload(); }, []);
+  // Plain numbered text: readable by people and any AI tutor, and shareable to any app.
+  const share = () => Share.share({
+    title: 'My VocaLoop vocabulary',
+    message: `You are my French tutor. Here is my vocabulary (${words.length} words). Quiz me, focusing on the ones I miss.\n\n` +
+      words.map((w, i) => `${i + 1}. ${w.fr} = ${w.en}${w.rw ? `\n   Kinyarwanda: ${w.rw}` : ''}\n   Practised ${w.seen}x: ${w.correct} correct, ${w.incorrect} wrong, ${w.revealed} shown or almost`).join('\n'),
+  }).catch(() => Alert.alert('Could not share the list.'));
   const done = () => { setEdit(null); reload(); };
   const save = () => {
     if (edit && edit.fr.trim() && edit.en.trim()) update(edit).then(done);
@@ -33,12 +48,15 @@ export function Library({ onClose }: { onClose: () => void }) {
             </>
           ) : (
             <>
-              <FlatList data={words} keyExtractor={(w) => w.id} renderItem={({ item }) => (
+              <TextInput style={s.input} value={query} onChangeText={setQuery} placeholder="🔍 Search any language..." placeholderTextColor={c.muted} autoCorrect={false} />
+              <FlatList keyboardShouldPersistTaps="handled" data={shown}
+                ListEmptyComponent={<Text style={s.en}>No matching word.</Text>} keyExtractor={(w) => w.id} renderItem={({ item }) => (
                 <Pressable onPress={() => setEdit(item)} style={s.row}>
                   <Text style={s.fr}>{item.fr}</Text>
                   <Text style={s.en}>{item.en}</Text>
                 </Pressable>
               )} />
+              <Button title="Share list" onPress={share} />
               <Button title="Close" variant="secondary" onPress={onClose} />
             </>
           )}
